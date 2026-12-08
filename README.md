@@ -1,2 +1,7 @@
-# cupid-ninja-2
-Ninja 2, a LÖVE game made with Cupid
+# Ninja 2
+
+[![Ninja 2](https://cupid.hackclub.com/api/games/pm3p1yskgb/thumbnail.png?v=6a57f148ae02)](https://cupid.hackclub.com/play/pm3p1yskgb)
+
+**[Play it on Cupid](https://cupid.hackclub.com/play/pm3p1yskgb)**
+
+Made with [Cupid](https://cupid.hackclub.com), a Hack Club program, in [LÖVE](https://love2d.org). Cupid updates this repository each time a devlog is posted from the game’s editor, so changes made here on GitHub are replaced by the next one. To write your own README, add a README.md to the game in the editor.
