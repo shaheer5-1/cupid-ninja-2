@@ -1,6 +1,6 @@
-# Ninja 2
+# Alien Invasion
 
-[![Ninja 2](https://cupid.hackclub.com/api/games/pm3p1yskgb/thumbnail.png?v=6a57f148ae02)](https://cupid.hackclub.com/play/pm3p1yskgb)
+[![Alien Invasion](https://cupid.hackclub.com/api/games/pm3p1yskgb/thumbnail.png?v=6a57f148ae02)](https://cupid.hackclub.com/play/pm3p1yskgb)
 
 **[Play it on Cupid](https://cupid.hackclub.com/play/pm3p1yskgb)**
 
