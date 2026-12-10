@@ -55,14 +55,14 @@ function draw_ship()
   if (ships==0) then
     flag=true
   end
-  -- x=2
+  -- x=1
   if (x==1) then
-    g=love.math.random(0,height-128)
+    g=love.math.random(0,height-64-50)
     while not flag and counter>0 do
       flag=true
       for i=1,ships do
-        if (g<aliens[i].y+aliens[i].h and g+128>aliens[i].y) then
-          g=love.math.random(0,height-128)
+        if (g<aliens[i].y+aliens[i].h and g+64>aliens[i].y) then
+          g=love.math.random(0,height-64-50)
           flag=false
         end;
       end
@@ -71,17 +71,17 @@ function draw_ship()
     if (not flag) then
       return
     end
-    table.insert(aliens,{x=0,y=g,w=48,h=128,hx=36,hy=40,hw=56,hh=48,speed=60,health=1,img=smallship,scale=4})
+    table.insert(aliens,{x=0,y=g,w=64,h=64,hx=12,hy=12,hw=52,hh=40,speed=60,health=1,form=1,img=smallship,scale=4})
     ships=ships+1
     return
   end
   if (x==2) then
-    g=love.math.random(1,height-150)
+    g=love.math.random(1,height-78-50)
     while not flag and counter>0 do
       flag= true
       for i=1,ships do
         if (g<aliens[i].y+aliens[i].h and g+78>aliens[i].y) then
-          g=love.math.random(0,height-100)
+          g=love.math.random(0,height-78-50)
           flag=false
         end;
       end
@@ -91,15 +91,15 @@ function draw_ship()
       return
     end
     ships=ships+1
-    table.insert(aliens,{x=0,y=g,w=30,h=78,hx=54,hy=21,hw=30,hh=54,speed=30,health=2,img=midship,scale=3})
+    table.insert(aliens,{x=0,y=g,w=84,h=78,hx=18,hy=9,hw=60,hh=60,speed=30,health=2,form=2,img=midship,scale=3})
     return
   end
-  g=love.math.random(1,height-200)
+  g=love.math.random(1,height-96-50)
   while not flag and counter>0 do
     flag=true
     for i=1,ships do
       if (g<aliens[i].y+aliens[i].h and g+96>aliens[i].y) then
-        g=love.math.random(0,height-200)
+        g=love.math.random(0,height-96-50)
         flag=false
       end;
     end
@@ -113,34 +113,36 @@ function draw_ship()
 end
 
 
-
--- function move_small(ship,dt)
---   ship.x=ship.x+ship.speed * dt
---   if (ship.x+ship.w>width) then
---       -- disappear()
---       lives = lives-1;
---   end
--- end
-
-
--- function move_mid(ship)
---   ship.x=ship.x+ship.speed
---   if (ship.x+ship.w>width) then
---     --disappear()
---     lives=lives-1;
---   end
--- end
+function disappear()
+  removal={}
+  p=0
+  for i=1,ships do
+    if (aliens[i].health==0) then
+      table.insert(removal,i)
+      p=p+1
+    end
+  end
+  for i=p,1 , -1 do
+    table.remove(aliens,removal[i])
+    ships=ships-1
+  end
+end
 
 
--- function move_large(ship)
---   ship.x=ship.x+ship.speed
---   if(ship.x+ship.w>width) then
---     -- disappear()
---     lives=lives-1
---   end
--- end
+function move(ship,dt)
+  ship.x=ship.x+ship.speed * dt
+  if (ship.x+ship.w>width) then
+    ship.health=0
+    lives = lives-ship.form;
+  end
+end
+
 
 function love.update(dt)
+  for i=1,ships do
+    move(aliens[i],dt)
+  end
+  disappear()
   cur=cur+dt
 end
 
