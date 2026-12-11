@@ -9,8 +9,24 @@ function love.load()
   smallship=love.graphics.newImage("sprites/smallship.png")
   midship=love.graphics.newImage("sprites/midship.png")
   largeship=love.graphics.newImage("sprites/largeship.png")
+  mothership=love.graphics.newImage("sprites/homeship.png")
+  gun=love.graphics.newImage("sprites/gun.png")
+  missile=love.graphics.newImage("sprites/bullet.png")
+  -- sprites/homeship copy.png: 3 frames of 64×64, 8 fps
+  mothership:setFilter("nearest", "nearest")
+  gun:setFilter("nearest","nearest")
+  heart:setFilter("nearest","nearest")
+  smallship:setFilter("nearest","nearest")
+  midship:setFilter("nearest","nearest")
+  largeship:setFilter("nearest","nearest")
+  missile:setFilter("nearest","nearest")
+  gunquad=love.graphics.newQuad(0,0,26,6,gun)
+  missilequad=love.graphics.newQuad(0,0,24,14,missile)
+  -- gunquad:setViewport(26,0,26,6)
+  -- gunquad:setViewport(52,0,52,6)
   player={}
   aliens={}
+  bullets={}
   flag=true
   counter=0
   -- small={x=0,y=0,w=40,h=15,speed=60}
@@ -21,6 +37,8 @@ function love.load()
   title=love.graphics.newFont(24)
   normal=love.graphics.newFont(15)
   ships=0;
+  ang=0
+  points=0
   print(midship:getHeight())
 end
 
@@ -38,6 +56,21 @@ function world()
   love.graphics.print("Kills: ".. kills, width-150,5)
   love.graphics.pop()
 end
+
+
+function draw_mothership()
+  love.graphics.draw(mothership,width-64*9,0,0,9,11)
+  love.graphics.draw(gun,gunquad,width-2*10,25*11,math.rad(ang),10,11,26,3)
+end
+
+
+function love.keypressed(key)
+  if key=="space" then
+    table.insert(bullets,{speed=60,hit=false,x=width-300,y=(height-50)/2,h=14*3,w=24*3,img=missile,an=ang,scale=3})
+  end
+end
+
+
 
 
 function draw_ship()
@@ -126,6 +159,23 @@ function disappear()
     table.remove(aliens,removal[i])
     ships=ships-1
   end
+  removal={}
+  for i=1,#bullets do
+    if (bullets[i].hit==true) then
+      table.insert(removal,i)
+    end
+  end
+  for i=#removal,1 , -1 do
+    table.remove(bullets,removal[i])
+  end
+end
+
+
+function movemissile(missile,dt)
+  missile.x=missile.x-missile.speed *dt
+  if (missile.x<0 or missile.y>height or missile.y<0) then
+    missile.hit=true
+  end
 end
 
 
@@ -139,8 +189,17 @@ end
 
 
 function love.update(dt)
+  if love.keyboard.isDown("left") then
+    ang=math.max(-50,ang-5)
+  end
+  if love.keyboard.isDown("right") then
+    ang=math.min(50,ang+5)
+  end
   for i=1,ships do
     move(aliens[i],dt)
+  end
+  for i=1, #bullets do
+    movemissile(bullets[i],dt)
   end
   disappear()
   cur=cur+dt
@@ -148,16 +207,21 @@ end
 
 
 function love.draw()
+  love.graphics.setBackgroundColor(1,1,1)
   draw_ship()
   for i=1, ships do
     love.graphics.draw(aliens[i].img,aliens[i].x,aliens[i].y,0,aliens[i].scale,aliens[i].scale)
     love.graphics.rectangle("line",aliens[i].x+aliens[i].hx,aliens[i].y+aliens[i].hy,aliens[i].hw, aliens[i].hh)
   end
+  for i=1, #bullets do
+    love.graphics.draw(bullets[i].img,missilequad,bullets[i].x,bullets[i].y,math.rad(bullets[i].an-180),bullets[i].scale,bullets[i].scale)
+  end
   world()
+  draw_mothership()
 end
 
-function love.keypressed(key)
-  if key == "escape" then
-    love.event.quit()
-  end
-end
+-- function love.keypressed(key)
+--   if key == "escape" then
+--     love.event.quit()
+--   end
+-- end
