@@ -5,6 +5,8 @@ function love.load()
   duration=0;
   lives=5
   kills=0
+  idle=0
+  reloadTime=2
 
   heart=love.graphics.newImage("sprites/heart.png")
   smallship=love.graphics.newImage("sprites/smallship.png")
@@ -43,11 +45,14 @@ function love.load()
   normal=love.graphics.newFont(15)
   ships=0;
   ang=0
+  ammo=5
 
   player={}
   aliens={}
   bullets={}
   explosions={}
+  gunpoints={0,0.2,0.4,0.6,0.8,1}
+  hitbox={{x=670,y=0,w=70,h=110},{x=700,y=110,w=80,h=350},{x=670,y=460,w=70,h=90},{x=0,y=0,w=0,h=0}}
 end
 
 function world()
@@ -63,6 +68,9 @@ function world()
   love.graphics.print("Time: " .. math.floor(duration*100)/100, 330, 5)
   love.graphics.print("Kills: ".. kills, width-150,5)
   love.graphics.pop()
+  for i=1, 3 do
+    love.graphics.rectangle("line",hitbox[i].x,hitbox[i].y,hitbox[i].w,hitbox[i].h)
+  end
 end
 
 
@@ -75,11 +83,24 @@ end
 
 function love.keypressed(key)
   if key=="space" then
+    if ammo<1 then
+      return
+    end
     table.insert(bullets,{speed=400,hit=false,x=width-20-(260*math.cos(math.rad(ang))),y=(25*11-(260*math.sin(math.rad(ang)))),h=14*3,w=24*3,img=missile,an=ang,scale=3,an=ang})
+    ammo=math.max(ammo-1,0)
+    gunquad:setViewport(52+(5-ammo)*26,0,26,6)
+    idle=0
   end
   if key == "escape" then
     love.event.quit()
   end
+end
+
+
+function reload()
+  ammo=math.min(ammo+1,5)
+  gunquad:setViewport(52+(5-ammo)*26,0,26,6)
+  idle=0
 end
 
 
@@ -195,9 +216,22 @@ end
 
 function move(ship,dt)
   ship.x=ship.x+ship.speed * dt
-  if (ship.x+ship.w>width) then
+  local bool=false
+  for i=1,3 do
+    if (ship.x+ship.w>hitbox[i].x and ship.x<hitbox[i].x+hitbox[i].w and ship.y+ship.h>hitbox[i].y and ship.y<hitbox[i].y+hitbox[i].h) then
+      bool =true
+    end
+  end
+  if (hitsgun(ship)) then
+    ammo=0
+    gunquad:setViewport(52+(5-ammo)*26,0,26,6)
     ship.health=0
-    lives = lives-ship.form;
+    -- lives = lives-ship.form;
+    return
+  end
+  if bool then
+    ship.health=0
+    lives=lives-ship.form
   end
 end
 
@@ -219,8 +253,25 @@ function check()
 end
 
 
+function hitsgun(alien)
+  a=math.rad(ang)
+  for i=1,#gunpoints do
+    px=780 -gunpoints[i]*260 *math.cos(a)
+    py=275 - gunpoints[i]*260* math.sin(a)
+    if px>alien.x and px <alien.x+alien.w and py> alien.y and py< alien.y+alien.h then
+      return true
+    end
+  end
+  return false
+end
+
+
 function love.update(dt)
   time=time+dt;
+  idle=idle+dt
+  if (idle>=reloadTime) then
+    reload()
+  end
   check()
   frame=math.floor(time*6)%2
   missilequad:setViewport(frame*24,0,24,14)
